@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Regions and Workspaces</title>
+<style>
+  :root{
+    --blue:#2563eb;
+    --blue-light:#eaf1ff;
+    --ink:#1a1f2b;
+    --gray:#6b7280;
+    --border:#e5e7eb;
+    --bg:#f7f8fa;
+    --green:#16a34a;
+    --amber:#b45309;
+    --amber-bg:#fff7e6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .topbar{
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    padding:14px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar .brand{font-weight:700;font-size:16px;}
+  .topbar .env{font-size:12px;color:var(--gray);border:1px solid var(--border);padding:4px 10px;border-radius:6px;}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 80px;}
+  h1{font-size:26px;margin:0 0 6px;}
+  .subtitle{color:var(--gray);font-size:14px;margin:0 0 28px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:24px 28px;
+    margin-bottom:24px;
+  }
+  .card h2{font-size:16px;margin:0 0 4px;}
+  .card .desc{color:var(--gray);font-size:13px;margin:0 0 18px;}
+  .intro-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .intro-item{flex:1;min-width:260px;border:1px solid var(--border);border-radius:8px;padding:16px 18px;background:#fafbfc;}
+  .intro-item .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--blue);background:var(--blue-light);padding:3px 8px;border-radius:5px;margin-bottom:10px;
+  }
+  .intro-item h3{margin:0 0 6px;font-size:15px;}
+  .intro-item p{margin:0;font-size:13px;line-height:1.55;color:#3a3f4b;}
+
+  /* diagram */
+  .diagram{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch;}
+  .region-box{
+    flex:1;min-width:280px;
+    border:1.5px dashed #b6c6f2;
+    border-radius:12px;
+    padding:16px;
+    background:#f9fbff;
+  }
+  .region-label{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;}
+  .region-title{font-size:14px;font-weight:600;margin-bottom:2px;}
+  .region-sub{font-size:12px;color:var(--gray);margin-bottom:12px;}
+  .workspace-box{
+    background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .ws-label{font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.04em;}
+  .ws-title{font-size:13px;font-weight:600;margin:2px 0 8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{
+    font-size:12px;background:var(--blue-light);color:#1d4ed8;border-radius:999px;padding:4px 10px;font-weight:500;
+  }
+  .chip.single{background:#eef9f1;color:#15803d;}
+
+  /* region tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .tab{font-size:12.5px;border:1px solid var(--border);border-radius:7px;padding:6px 12px;background:#fafbfc;color:#3a3f4b;}
+  .tab.active{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{
+    text-align:left;background:#fafbfc;color:var(--gray);font-size:11px;text-transform:uppercase;letter-spacing:.03em;
+    padding:10px 12px;border-bottom:1px solid var(--border);
+  }
+  td{padding:14px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5;}
+  tr:last-child td{border-bottom:none;}
+  td.term{font-weight:600;white-space:nowrap;}
+  td .eg{display:block;margin-top:6px;font-size:12px;color:var(--gray);}
+  td .eg b{color:#3a3f4b;font-weight:600;}
+
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .rule{border:1px solid var(--border);border-radius:8px;padding:14px 16px;background:#fafbfc;}
+  .rule .num{
+    display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:11px;font-weight:700;margin-right:8px;
+  }
+  .rule p{margin:8px 0 0;font-size:13px;color:#3a3f4b;line-height:1.55;}
+
+  .steps{counter-reset:step;}
+  .step{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border);}
+  .step:last-child{border-bottom:none;padding-bottom:0;}
+  .step:first-child{padding-top:0;}
+  .step-num{
+    counter-increment:step;flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue-light);color:var(--blue);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+  }
+  .step-num::before{content:counter(step);}
+  .step-title{font-size:14px;font-weight:600;margin:0 0 3px;}
+  .step-desc{font-size:13px;color:#3a3f4b;margin:0;line-height:1.55;}
+  .step-where{display:inline-block;margin-top:6px;font-size:11.5px;color:var(--blue);background:var(--blue-light);padding:2px 8px;border-radius:5px;}
+
+  .note{
+    display:flex;gap:10px;background:var(--amber-bg);border:1px solid #f3d9a8;border-radius:8px;padding:12px 14px;font-size:12.5px;color:var(--amber);line-height:1.5;
+  }
+  .note b{color:#92400e;}
+
+  .userdiagram{display:flex;align-items:center;justify-content:center;gap:36px;padding:10px 0 4px;flex-wrap:wrap;}
+  .user-avatar{
+    width:46px;height:46px;border-radius:50%;background:#1f2937;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;
+  }
+  .user-col{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .user-col span{font-size:11.5px;color:var(--gray);}
+  .link-line{width:60px;border-top:2px dashed #c6cede;position:relative;top:-14px;}
+  .mini-ws{border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:#fff;font-size:12.5px;text-align:center;min-width:140px;}
+  .mini-ws .badge{display:block;font-size:10px;font-weight:700;color:#7c3aed;text-transform:uppercase;margin-bottom:4px;}
+  .mini-ws.admin{border-color:var(--green);}
+  .mini-ws.admin .badge{color:var(--green);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">E-Invoicing</div>
+  <div class="env">Help &amp; Settings</div>
+</div>
+
+<div class="wrap">
+  <h1>Regions and Workspaces</h1>
+  <p class="subtitle">Understand how Countries, Regions and Workspaces fit together, and how to set them up.</p>
+
+  <!-- 1. Plain language intro -->
+  <div class="card">
+    <h2>In plain terms</h2>
+    <p class="desc">Three ideas, three layers. Here's the simplest way to think about each one.</p>
+    <div class="intro-row">
+      <div class="intro-item">
+        <span class="tag">Country</span>
+        <h3>Where you do business</h3>
+        <p>A country is a place we support e‑Invoicing for — like UAE, KSA, Belgium or India. Each country has its own tax and e‑Invoicing rules, so your documents are generated to match that country's law.</p>
+      </div>
+      <div class="intro-item">
+        <span class="tag">Region</span>
+        <h3>Where your data lives</h3>
+        <p>A region is a data center location. Countries are grouped into a region based on data residency rules — sometimes several countries share one region (like the EU), and sometimes one country is important enough to get its own region (like KSA).</p>
+      </div>
+      <div class="intro-item">
+        <span class="tag">Workspace</span>
+        <h3>Where you actually work</h3>
+        <p>A workspace is your account's home inside a region — this is where you log in, generate invoices and manage settings. Each region gets one workspace, and one workspace can hold several countries' businesses.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Visual diagram -->
+  <div class="card">
+    <h2>How it fits together</h2>
+    <p class="desc">Every region you're set up in appears as a tab. Open one, and it shows the one workspace inside it — with all the countries set up under that workspace.</p>
+
+    <div class="tabs">
+      <div class="tab active">European Union</div>
+      <div class="tab">Kingdom of Saudi Arabia</div>
+      <div class="tab">United Arab Emirates</div>
+      <div class="tab">Oman</div>
+      <div class="tab">France</div>
+      <div class="tab">Malaysia</div>
+      <div class="tab">India</div>
+    </div>
+
+    <div class="diagram">
+      <div class="region-box">
+        <div class="region-label">Region</div>
+        <div class="region-title">European Union (EU)</div>
+        <div class="region-sub">One region, data hosted in the EU — several countries inside it</div>
+        <div class="workspace-box">
+          <div class="ws-label">Workspace</div>
+          <div class="ws-title">Wave Media Group</div>
+          <div class="chips">
+            <span class="chip">🇪🇸 Spain</span>
+            <span class="chip">🇧🇪 Belgium</span>
+            <span class="chip">🇩🇪 Germany</span>
+            <span class="chip">🇭🇷 Croatia</span>
+            <span class="chip">🇵🇱 Poland</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="region-box">
+        <div class="region-label">Region</div>
+        <div class="region-title">Kingdom of Saudi Arabia</div>
+        <div class="region-sub">A single country that is also its own region</div>
+        <div class="workspace-box">
+          <div class="ws-label">Workspace</div>
+          <div class="ws-title">Wave Media Group</div>
+          <div class="chips">
+            <span class="chip single">🇸🇦 Saudi Arabia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Definitions table -->
+  <div class="card">
+    <h2>The three terms, defined</h2>
+    <table>
+      <tr><th>Term</th><th>What it is</th><th>Good to know</th></tr>
+      <tr>
+        <td class="term">Country</td>
+        <td>A place where the product is available for e‑Invoicing. Each country has its own tax and compliance laws that your documents must follow.
+          <span class="eg"><b>Examples:</b> UAE, KSA, Belgium, Jordan, Malaysia, India</span>
+        </td>
+        <td>Countries are set up under a workspace, via Business Settings — this is also where you add the TRN / VAT details for each business.</td>
+      </tr>
+      <tr>
+        <td class="term">Region</td>
+        <td>A data hosting boundary. It exists to honor each country's data residency requirements — where the servers actually sit.
+          <span class="eg"><b>Examples:</b> EU, France, KSA, Malaysia, India, UAE, Oman</span>
+        </td>
+        <td>Depending on hosting needs, a region can bundle several countries together (EU) or be just one country on its own (KSA, UAE, Oman).</td>
+      </tr>
+      <tr>
+        <td class="term">Workspace</td>
+        <td>The account you actually operate in in each region — where you log in, manage users, and run e‑Invoicing.
+          <span class="eg"><b>Example:</b> <b>Wave Media Group</b> is the workspace operating in the EU region</span>
+        </td>
+        <td>One region holds one workspace for your account. A workspace can include multiple countries' businesses.</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 4. Rules -->
+  <div class="card">
+    <h2>How they relate to each other</h2>
+    <div class="rules">
+      <div class="rule"><span class="num">1</span><b>Countries sit inside a region.</b>
+        <p>Every country belongs to exactly one region, based on where its data is hosted. Some regions hold several countries, others hold just one.</p>
+      </div>
+      <div class="rule"><span class="num">2</span><b>Each region has one workspace.</b>
+        <p>Your account gets a single workspace per region — that workspace is your operating home for every country inside that region.</p>
+      </div>
+      <div class="rule"><span class="num">3</span><b>A workspace can hold multiple countries.</b>
+        <p>Once you're set up in a region, you can add as many of that region's countries — and businesses within them — as you need, from Business Settings.</p>
+      </div>
+      <div class="rule"><span class="num">4</span><b>A user can belong to multiple workspaces.</b>
+        <p>The same person can have access across several workspaces (e.g. EU and India) — but can only be assigned Super Admin in one of them.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. user diagram -->
+  <div class="card">
+    <h2>One user, many workspaces</h2>
+    <p class="desc">A single login can be added to more than one workspace — useful for people who manage e‑Invoicing across regions. Super Admin rights, however, are limited to one workspace at a time.</p>
+    <div class="userdiagram">
+      <div class="user-col">
+        <div class="user-avatar">You</div>
+      </div>
+      <div class="link-line"></div>
+      <div class="mini-ws admin">
+        <span class="badge">Super Admin</span>
+        Wave Media Group — EU
+      </div>
+      <div class="link-line"></div>
+      <div class="mini-ws">
+        <span class="badge">Member</span>
+        Wave Media Group — India
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. setup steps -->
+  <div class="card">
+    <h2>Setting it up</h2>
+    <p class="desc">The order you'll typically follow when expanding into a new country or region.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"></div>
+        <div>
+          <p class="step-title">Add a region</p>
+          <p class="step-desc">From the account switcher, choose "Add Region" and select the region you need — e.g. France, or UAE. If the country you need already has data hosted in a region you're in, you can skip this step.</p>
+          <span class="step-where">Account switcher → Add Region</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div>
+          <p class="step-title">Your workspace is set up in that region</p>
+          <p class="step-desc">A workspace is created for your account inside the new region — this becomes the one workspace you'll operate from for every country in that region.</p>
+          <span class="step-where">Account switcher → shows all your workspaces, grouped by region</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div>
+          <p class="step-title">Add your country and business</p>
+          <p class="step-desc">Inside the workspace, go to Business Settings, use "Add/Switch Country" to pick the country, and add the business with its TRN/VAT details. Repeat for every country you want inside this workspace.</p>
+          <span class="step-where">Settings → Business Settings → Add Business</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div>
+          <p class="step-title">Switch between countries as you work</p>
+          <p class="step-desc">Once set up, use the country switcher at the top of the screen to move between the different countries inside your workspace, and manage their sales and purchase documents.</p>
+          <span class="step-where">Top bar → Country switcher</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div>
+          <p class="step-title">Add users and assign roles</p>
+          <p class="step-desc">Invite teammates to the workspace and assign them a role (see the Roles page) to control what they can do. A teammate can also be added to other workspaces you manage.</p>
+          <span class="step-where">Settings → User Access</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span>⚠️</span>
+    <span><b>Before publishing:</b> the region list here (EU, KSA, UAE, Oman, France, Malaysia, India) reflects UAE and Oman now being split into their own regions. Please confirm the final, current region list and which countries sit in each before this goes live — regions are occasionally re-split as hosting changes.</span>
+  </div>
+
+</div>
+</body>
+</html>
